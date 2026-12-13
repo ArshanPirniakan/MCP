@@ -1,0 +1,95 @@
+import asyncio
+
+from mcp.server.fastmcp import FastMCP, Context
+from mcp.types import SamplingMessage, TextContent
+
+
+mcp = FastMCP("MCP Sampling Examples")
+
+
+@mcp.tool()
+async def summarize_text(
+    text: str,
+    ctx: Context
+) -> str:
+
+    result = await ctx.session.create_message(
+        messages=[
+            SamplingMessage(
+                role="user",
+                content=TextContent(
+                    type="text",
+                    text=f"Summarize the following text:\n\n{text}"
+                )
+            )
+        ],
+        max_tokens=300
+    )
+
+    if isinstance(result.content, TextContent):
+        return result.content.text
+
+    return "The model returned a non-text response."
+
+
+@mcp.tool()
+async def generate_code(
+    task: str,
+    language: str,
+    ctx: Context
+) -> str:
+
+    result = await ctx.session.create_message(
+        messages=[
+            SamplingMessage(
+                role="user",
+                content=TextContent(
+                    type="text",
+                    text=(
+                        f"Write {language} code for the following task:\n"
+                        f"{task}"
+                    )
+                )
+            )
+        ],
+        max_tokens=500
+    )
+
+    if isinstance(result.content, TextContent):
+        return result.content.text
+
+    return "The model returned a non-text response."
+
+
+@mcp.tool()
+async def analyze_sentiment(
+    text: str,
+    ctx: Context
+) -> str:
+
+    result = await ctx.session.create_message(
+        messages=[
+            SamplingMessage(
+                role="user",
+                content=TextContent(
+                    type="text",
+                    text=(
+                        "Analyze the sentiment of this text. "
+                        "Classify it as positive, negative, or neutral. "
+                        "Explain your classification briefly.\n\n"
+                        f"{text}"
+                    )
+                )
+            )
+        ],
+        max_tokens=200
+    )
+
+    if isinstance(result.content, TextContent):
+        return result.content.text
+
+    return "The model returned a non-text response."
+
+
+if __name__ == "__main__":
+    mcp.run(transport="stdio")
